@@ -1,18 +1,21 @@
 local _scanDelay = 1000
 
--- The mansions have broken LODs for the enterable version, so cull the generic version when not close by
+-- The mansions have broken LODs for the enterable version, so use the generic version at a distance
 local _mansions = {
     {
         coords = vector3(543.852, 712.754, 201.0),
-        ipl = "apa_ch2_04_mansion_generic"
+        ipl = "apa_ch2_04_mansion_generic",
+        replacement = "apa_ch2_04_mansion_shared"
     },
     {
         coords = vector3(-1630.434, 470.852, 128.0),
-        ipl = "hei_ch1_06e_mansion_generic"
+        ipl = "hei_ch1_06e_mansion_generic",
+        replacement = "hei_ch1_06e_mansion_shared"
     },
     {
         coords = vector3(-2601.712, 1874.826, 166.0),
-        ipl = "hei_ch1_09_mansion_generic"
+        ipl = "hei_ch1_09_mansion_generic",
+        replacement = "hei_ch1_09_mansion_shared"
     }
 }
 
@@ -25,7 +28,8 @@ CreateThread(function()
         local coords = GetEntityCoords(PlayerPedId())
 
         for _, mansion in ipairs(_mansions) do
-            local close = #(coords - mansion.coords) < 200
+            -- Keep the generic shell when the optional interior is not loaded.
+            local close = #(coords - mansion.coords) < 200 and IsIplActive(mansion.replacement)
 
             EnableIpl(mansion.ipl, not close)
         end
